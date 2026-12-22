@@ -42,7 +42,7 @@ jobs:
       - name: Package only site assets
         run: |
           mkdir -p /tmp/portfolio-site
-          cp index.html robots.txt sitemap.xml .nojekyll /tmp/portfolio-site/
+          cp index.html robots.txt sitemap.xml .nojekyll google58eb6ef7bac3f0af.html /tmp/portfolio-site/
           cp -r assets /tmp/portfolio-site/
       - uses: actions/upload-pages-artifact@v4
         with:
