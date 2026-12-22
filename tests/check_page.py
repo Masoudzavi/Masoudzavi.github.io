@@ -1,6 +1,8 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
+QA = Path("/tmp/portfolio-qa")
+QA.mkdir(exist_ok=True)
 with sync_playwright() as p:
     browser = p.chromium.launch()
     for width in (390, 768, 1440):
@@ -24,6 +26,8 @@ with sync_playwright() as p:
         assert page.evaluate("document.activeElement.textContent.trim()") == "Skip to content"
         page.keyboard.press("Enter")
         assert page.evaluate("location.hash") == "#main"
+        page.evaluate("window.scrollTo(0,0)")
+        page.screenshot(path=str(QA/f"portfolio-{width}.png"),full_page=True)
         assert not errors, errors
         print(f"PASS {width}px: responsive layout, images, newest-first order, section navigation, keyboard skip, JS errors")
         page.close()

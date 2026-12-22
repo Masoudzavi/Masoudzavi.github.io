@@ -1,4 +1,4 @@
-name: Portfolio verification
+name: Portfolio verification and deployment
 on:
   push:
     branches: [main]
@@ -6,15 +6,46 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: portfolio-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   browser-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install playwright==1.52.0
       - run: python -m playwright install --with-deps chromium
       - run: python tests/check_page.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: responsive-preview
+          path: /tmp/portfolio-qa/*.png
+  deploy:
+    needs: browser-test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Package only site assets
+        run: |
+          mkdir -p /tmp/portfolio-site
+          cp index.html robots.txt sitemap.xml .nojekyll /tmp/portfolio-site/
+          cp -r assets /tmp/portfolio-site/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: /tmp/portfolio-site
+      - uses: actions/deploy-pages@v4
+        id: deployment
