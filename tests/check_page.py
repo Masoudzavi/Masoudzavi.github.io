@@ -12,7 +12,9 @@ with sync_playwright() as p:
         page.goto((ROOT/"index.html").as_uri())
         assert page.title() == "Masoud Esmaeili | Robotics & Mechatronics Engineer"
         assert page.locator("h1").count() == 1
-        assert page.locator("article").evaluate_all("(els) => els.map(e=>e.dataset.projectOrder)") == ["2", "1"]
+        assert page.locator("article").evaluate_all("(els) => els.map(e=>e.dataset.projectOrder)") == ["3", "2", "1"]
+        assert page.locator("article.latest").count() == 1
+        assert page.locator("article.latest").get_attribute("data-project-order") == "3"
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), f"Overflow at {width}px"
         for image in page.locator("article img").all():
             image.scroll_into_view_if_needed()
